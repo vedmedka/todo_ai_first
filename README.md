@@ -1,12 +1,12 @@
 # AI Todo App
 
-Docker-first Todo application baseline with three services:
+Docker-first Todo application with three services:
 
 - `postgres`: PostgreSQL 18
-- `backend`: Sprint 0 placeholder for the future Spring Boot API
-- `frontend`: Sprint 0 placeholder for the future Angular UI
+- `backend`: Spring Boot REST API
+- `frontend`: Angular 21 UI
 
-This repository currently implements the startup and verification baseline only. No backend `src` or frontend application code is included yet.
+The app lets users manage Todos manually and generate editable Todo suggestions from free text through AI. Mock AI is the default mode, so the project runs without secrets.
 
 ## Quick Start
 
@@ -22,7 +22,7 @@ docker compose up --build
 3. Open:
    - Frontend: `http://localhost:4200`
    - Backend health: `http://localhost:8080/actuator/health`
-   - Backend AI provider info: `http://localhost:8080/api/ai/provider`
+   - Backend health: `http://localhost:8080/actuator/health`
 
 The default AI mode is `mock`, so `docker compose up --build` works without API keys and without any separate AI container.
 
@@ -54,19 +54,29 @@ AI_PROVIDER=google GOOGLE_API_KEY=... docker compose up --build
 
 ## Verification
 
-Run the baseline sweep:
+Run the full sweep:
 
 ```bash
 ./scripts/full-test-sweep.sh
 ```
 
-What it does in Sprint 0:
+What it does:
 
 - validates `docker compose config`
+- runs backend `mvn verify`
+- runs frontend lint
+- runs frontend unit coverage
 - builds and starts the three-service stack
 - checks PostgreSQL readiness
 - checks backend health
 - checks the frontend homepage
+- runs Playwright e2e against the started app
+
+Quality gates:
+
+- Backend coverage minimums: 80% line, 70% branch.
+- Backend static checks: ArchUnit package rules and SpotBugs medium-or-higher findings.
+- Frontend coverage minimums: 80% statements, 70% branches, 80% functions, 80% lines.
 
 Artifacts are written under `test-results/full-test-sweep/`, including:
 
@@ -74,3 +84,20 @@ Artifacts are written under `test-results/full-test-sweep/`, including:
 - `runs/<timestamp>/summary.json`
 - `runs/<timestamp>/suites/<suite>/summary.json`
 - `runs/<timestamp>/suites/<suite>/output.log`
+
+## API
+
+- `GET /api/todo-lists/default/todos`
+- `POST /api/todo-lists/default/todos`
+- `PATCH /api/todo-lists/default/todos/{todoId}`
+- `DELETE /api/todo-lists/default/todos/{todoId}`
+- `POST /api/ai/todo-suggestions`
+
+Todos are stored under an internal default `Inbox` list. The UI intentionally does not expose list management in v1.
+
+## Project Structure
+
+- `backend/`: Spring Boot API, Flyway migrations, Todo and AI provider packages.
+- `frontend/`: Angular 21 Todo workspace and Playwright tests.
+- `docs/product/`: general plan and sprint implementation plan.
+- `scripts/full-test-sweep.sh`: Docker-first verification workflow.

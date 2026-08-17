@@ -37,13 +37,11 @@ write_suite_summary() {
   local duration_ms="$3"
   local output_file="$4"
   local summary_path="$run_dir/suites/$suite/summary.json"
-  local escaped_output
 
   mkdir -p "$(dirname "$summary_path")"
-  escaped_output="$(json_escape "$(cat "$output_file")")"
 
-  printf '{"name":"%s","status":"%s","duration_ms":%s,"output":"%s"}\n' \
-    "$suite" "$status" "$duration_ms" "$escaped_output" >"$summary_path"
+  printf '{"name":"%s","status":"%s","duration_ms":%s,"output_log":"%s"}\n' \
+    "$suite" "$status" "$duration_ms" "$(json_escape "${output_file#$repo_root/}")" >"$summary_path"
 }
 
 run_suite() {
@@ -127,14 +125,54 @@ compose_startup_suite() {
     return 0
   fi
 
-  docker compose up -d --build
+  docker compose up -d --build --wait
   docker compose exec -T postgres pg_isready -U "${POSTGRES_USER:-todo}" -d "${POSTGRES_DB:-todo}"
   docker compose exec -T backend wget -qO- http://127.0.0.1:8080/actuator/health
   docker compose exec -T frontend wget -qO- http://127.0.0.1:4200/
 }
 
+backend_verify_suite() {
+  docker run --rm \
+    -v "$repo_root/backend:/workspace" \
+    -w /workspace \
+    maven:3.9.11-eclipse-temurin-21 \
+    mvn verify -q
+}
+
+frontend_lint_suite() {
+  docker run --rm \
+    -v "$repo_root/frontend:/workspace" \
+    -w /workspace \
+    node:22-alpine \
+    sh -lc "npm ci && npm run lint"
+}
+
+frontend_unit_suite() {
+  docker run --rm \
+    -v "$repo_root/frontend:/workspace" \
+    -w /workspace \
+    node:22-alpine \
+    sh -lc "apk add --no-cache chromium && export CHROME_BIN=/usr/bin/chromium-browser && npm ci && npm run test:coverage -- --browsers=ChromeHeadlessNoSandbox"
+}
+
+frontend_e2e_suite() {
+  if [[ "$dry_run" == true ]]; then
+    echo "dry run: Playwright e2e against http://localhost:4200"
+    return 0
+  fi
+
+  cd "$repo_root/frontend"
+  PLAYWRIGHT_SKIP_WEB_SERVER=1 PLAYWRIGHT_BASE_URL=http://localhost:4200 npm run e2e
+}
+
 run_suite "compose-config" compose_config_suite
+run_suite "backend-verify" backend_verify_suite
+run_suite "frontend-lint" frontend_lint_suite
+run_suite "frontend-unit" frontend_unit_suite
 run_suite "compose-startup" compose_startup_suite
+run_suite "frontend-e2e" frontend_e2e_suite
 write_latest_summary
 
 echo "Artifacts: $run_dir"
+echo "Backend coverage: backend/target/site/jacoco/index.html"
+echo "Frontend coverage: frontend/coverage/todo-frontend/index.html"
