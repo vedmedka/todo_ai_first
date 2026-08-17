@@ -9,29 +9,12 @@ import java.time.LocalDate;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.jdbc.JdbcTest;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
-import org.springframework.context.annotation.Import;
+import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.jdbc.Sql;
-import org.springframework.test.context.TestPropertySource;
 
-@JdbcTest
-@Import(JdbcTodoRepository.class)
+@SpringBootTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-@TestPropertySource(properties = {
-    "spring.flyway.enabled=false",
-    "spring.datasource.url=jdbc:h2:mem:repo_test;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1",
-    "spring.datasource.username=sa",
-    "spring.datasource.password="
-})
-@Sql(statements = {
-    "create table if not exists todo_lists (id uuid primary key, title varchar(160) not null, created_at timestamp with time zone not null default now())",
-    "create table if not exists todos (id uuid primary key, todo_list_id uuid not null references todo_lists(id) on delete cascade, title varchar(240) not null, completed boolean not null default false, due_date date, created_at timestamp with time zone not null default now(), updated_at timestamp with time zone not null default now())",
-    "delete from todos",
-    "delete from todo_lists",
-    "insert into todo_lists (id, title) values ('00000000-0000-0000-0000-000000000001', 'Inbox')"
-})
 class JdbcTodoRepositoryTest {
   @Autowired
   private JdbcTodoRepository repository;
@@ -42,6 +25,9 @@ class JdbcTodoRepositoryTest {
   @BeforeEach
   void cleanTodos() {
     jdbcTemplate.update("delete from todos");
+    jdbcTemplate.update("delete from todo_lists");
+    jdbcTemplate.update(
+        "insert into todo_lists (id, title) values ('00000000-0000-0000-0000-000000000001', 'Inbox')");
   }
 
   @Test

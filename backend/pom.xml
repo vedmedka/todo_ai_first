@@ -60,11 +60,6 @@
       <version>${archunit.version}</version>
       <scope>test</scope>
     </dependency>
-    <dependency>
-      <groupId>com.h2database</groupId>
-      <artifactId>h2</artifactId>
-      <scope>test</scope>
-    </dependency>
   </dependencies>
 
   <build>
@@ -92,7 +87,6 @@
             <configuration>
               <excludes>
                 <exclude>com/dotega/todo/TodoApplication.class</exclude>
-                <exclude>com/dotega/todo/todos/persistence/**</exclude>
                 <exclude>com/dotega/todo/ai/provider/AbstractHttpTodoSuggestionProvider.class</exclude>
                 <exclude>com/dotega/todo/ai/provider/OpenAiTodoSuggestionProvider.class</exclude>
                 <exclude>com/dotega/todo/ai/provider/AnthropicTodoSuggestionProvider.class</exclude>
@@ -110,7 +104,6 @@
             <configuration>
               <excludes>
                 <exclude>com/dotega/todo/TodoApplication.class</exclude>
-                <exclude>com/dotega/todo/todos/persistence/**</exclude>
                 <exclude>com/dotega/todo/ai/provider/AbstractHttpTodoSuggestionProvider.class</exclude>
                 <exclude>com/dotega/todo/ai/provider/OpenAiTodoSuggestionProvider.class</exclude>
                 <exclude>com/dotega/todo/ai/provider/AnthropicTodoSuggestionProvider.class</exclude>

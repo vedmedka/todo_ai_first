@@ -132,9 +132,27 @@ compose_startup_suite() {
 }
 
 backend_verify_suite() {
+  if [[ "$dry_run" == true ]]; then
+    echo "dry run: docker compose up -d postgres"
+    echo "dry run: mvn verify against PostgreSQL/Flyway"
+    return 0
+  fi
+
+  docker compose up -d postgres
+  docker compose exec -T postgres pg_isready -U "${POSTGRES_USER:-todo}" -d "${POSTGRES_DB:-todo}"
+
+  local postgres_container network_name
+  postgres_container="$(docker compose ps -q postgres)"
+  network_name="$(docker inspect "$postgres_container" --format '{{range $name, $_ := .NetworkSettings.Networks}}{{println $name}}{{end}}' | head -n1)"
+
   docker run --rm \
     -v "$repo_root/backend:/workspace" \
     -w /workspace \
+    --network "$network_name" \
+    -e SPRING_DATASOURCE_URL="jdbc:postgresql://postgres:5432/${POSTGRES_DB:-todo}" \
+    -e SPRING_DATASOURCE_USERNAME="${POSTGRES_USER:-todo}" \
+    -e SPRING_DATASOURCE_PASSWORD="${POSTGRES_PASSWORD:-todo}" \
+    -e TODO_AI_PROVIDER="mock" \
     maven:3.9.11-eclipse-temurin-21 \
     mvn verify -q
 }
