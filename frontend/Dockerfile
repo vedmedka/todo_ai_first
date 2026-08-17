@@ -1,11 +1,12 @@
-FROM python:3.12-alpine
+FROM node:22-alpine
 
-WORKDIR /app
+WORKDIR /workspace
 
-COPY run-frontend.sh ./
+COPY package.json package-lock.json ./
+RUN npm ci
 
-RUN chmod +x /app/run-frontend.sh
+COPY . .
 
 EXPOSE 4200
 
-CMD ["/app/run-frontend.sh"]
+CMD ["npm", "start"]

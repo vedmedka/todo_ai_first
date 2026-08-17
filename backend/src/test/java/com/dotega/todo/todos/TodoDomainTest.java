@@ -24,4 +24,10 @@ class TodoDomainTest {
         .isInstanceOf(InvalidTodoException.class)
         .hasMessageContaining("must not be blank");
   }
+
+  @Test
+  void rejectsNullTodoTitle() {
+    assertThatThrownBy(() -> Todo.normalizeTitle(null))
+        .isInstanceOf(InvalidTodoException.class);
+  }
 }

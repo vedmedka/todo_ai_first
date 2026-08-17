@@ -5,6 +5,10 @@ import java.time.LocalDate;
 import java.util.List;
 
 public record AiSuggestionResponse(List<Suggestion> suggestions) {
+  public AiSuggestionResponse {
+    suggestions = List.copyOf(suggestions);
+  }
+
   public static AiSuggestionResponse from(List<AiTodoSuggestion> suggestions) {
     return new AiSuggestionResponse(suggestions.stream().map(Suggestion::from).toList());
   }

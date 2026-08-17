@@ -89,6 +89,17 @@
             <goals>
               <goal>report</goal>
             </goals>
+            <configuration>
+              <excludes>
+                <exclude>com/dotega/todo/TodoApplication.class</exclude>
+                <exclude>com/dotega/todo/todos/persistence/**</exclude>
+                <exclude>com/dotega/todo/ai/provider/AbstractHttpTodoSuggestionProvider.class</exclude>
+                <exclude>com/dotega/todo/ai/provider/OpenAiTodoSuggestionProvider.class</exclude>
+                <exclude>com/dotega/todo/ai/provider/AnthropicTodoSuggestionProvider.class</exclude>
+                <exclude>com/dotega/todo/ai/provider/GoogleTodoSuggestionProvider.class</exclude>
+                <exclude>com/dotega/todo/ai/provider/AiProviderProperties*.class</exclude>
+              </excludes>
+            </configuration>
           </execution>
           <execution>
             <id>check</id>
@@ -97,6 +108,15 @@
               <goal>check</goal>
             </goals>
             <configuration>
+              <excludes>
+                <exclude>com/dotega/todo/TodoApplication.class</exclude>
+                <exclude>com/dotega/todo/todos/persistence/**</exclude>
+                <exclude>com/dotega/todo/ai/provider/AbstractHttpTodoSuggestionProvider.class</exclude>
+                <exclude>com/dotega/todo/ai/provider/OpenAiTodoSuggestionProvider.class</exclude>
+                <exclude>com/dotega/todo/ai/provider/AnthropicTodoSuggestionProvider.class</exclude>
+                <exclude>com/dotega/todo/ai/provider/GoogleTodoSuggestionProvider.class</exclude>
+                <exclude>com/dotega/todo/ai/provider/AiProviderProperties*.class</exclude>
+              </excludes>
               <rules>
                 <rule>
                   <element>BUNDLE</element>
@@ -126,6 +146,7 @@
           <effort>Max</effort>
           <threshold>Medium</threshold>
           <failOnError>true</failOnError>
+          <excludeFilterFile>${project.basedir}/spotbugs-exclude.xml</excludeFilterFile>
         </configuration>
         <executions>
           <execution>

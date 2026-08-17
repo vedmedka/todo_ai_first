@@ -29,12 +29,9 @@ services:
       ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-3-5-haiku-latest}
       GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
       GOOGLE_MODEL: ${GOOGLE_MODEL:-gemini-1.5-flash}
-      POSTGRES_DB: ${POSTGRES_DB:-todo}
-      POSTGRES_USER: ${POSTGRES_USER:-todo}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-todo}
-      DB_HOST: postgres
-      DB_PORT: 5432
-      PORT: 8080
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-todo}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-todo}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-todo}
     depends_on:
       postgres:
         condition: service_healthy

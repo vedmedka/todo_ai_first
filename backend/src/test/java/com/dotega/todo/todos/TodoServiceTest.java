@@ -37,6 +37,25 @@ class TodoServiceTest {
         .isInstanceOf(TodoNotFoundException.class);
   }
 
+  @Test
+  void deletesExistingTodo() {
+    FakeTodoRepository repository = new FakeTodoRepository();
+    TodoService service = new TodoService(repository);
+    Todo created = service.createDefaultTodo("Einkaufen", null);
+
+    service.deleteDefaultTodo(created.id());
+
+    assertThat(repository.todos).isEmpty();
+  }
+
+  @Test
+  void throwsWhenDeletingMissingTodo() {
+    TodoService service = new TodoService(new FakeTodoRepository());
+
+    assertThatThrownBy(() -> service.deleteDefaultTodo(UUID.randomUUID()))
+        .isInstanceOf(TodoNotFoundException.class);
+  }
+
   private static final class FakeTodoRepository implements TodoRepository {
     private final List<Todo> todos = new ArrayList<>();
 
@@ -60,7 +79,7 @@ class TodoServiceTest {
 
     @Override
     public boolean delete(UUID todoListId, UUID todoId) {
-      return false;
+      return todos.removeIf(todo -> todo.todoListId().equals(todoListId) && todo.id().equals(todoId));
     }
   }
 }

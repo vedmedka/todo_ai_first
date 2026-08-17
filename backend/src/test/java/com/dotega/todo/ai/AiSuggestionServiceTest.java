@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.dotega.todo.ai.application.AiSuggestionException;
 import com.dotega.todo.ai.application.AiSuggestionService;
 import com.dotega.todo.ai.provider.MockTodoSuggestionProvider;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class AiSuggestionServiceTest {
@@ -26,5 +27,22 @@ class AiSuggestionServiceTest {
     assertThatThrownBy(() -> service.suggest(" "))
         .isInstanceOf(AiSuggestionException.class)
         .hasMessageContaining("Bitte beschreibe");
+  }
+
+  @Test
+  void rejectsNullPrompt() {
+    AiSuggestionService service = new AiSuggestionService(new MockTodoSuggestionProvider());
+
+    assertThatThrownBy(() -> service.suggest(null))
+        .isInstanceOf(AiSuggestionException.class);
+  }
+
+  @Test
+  void rejectsEmptyProviderOutput() {
+    AiSuggestionService service = new AiSuggestionService(text -> List.of());
+
+    assertThatThrownBy(() -> service.suggest("Plane meine Woche"))
+        .isInstanceOf(AiSuggestionException.class)
+        .hasMessageContaining("keine Todo");
   }
 }
