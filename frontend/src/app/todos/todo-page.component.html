@@ -1,0 +1,100 @@
+<main class="app-shell">
+  <section class="workspace" aria-labelledby="page-title">
+    <header class="page-header">
+      <div>
+        <h1 id="page-title">Todos</h1>
+        <p>{{ store.progressText() }}</p>
+      </div>
+    </header>
+
+    <div class="mode-tabs" role="tablist" aria-label="Todo erstellen">
+      <button type="button" [class.active]="store.mode() === 'manual'" (click)="store.setMode('manual')">Manuell</button>
+      <button type="button" [class.active]="store.mode() === 'ai'" (click)="store.setMode('ai')">KI-Brainstorming</button>
+    </div>
+
+    @if (store.mode() === 'manual') {
+      <form class="create-panel" (submit)="$event.preventDefault(); store.createTodo()">
+        <label class="sr-only" for="new-title">Neues Todo hinzufügen</label>
+        <input id="new-title" name="newTitle" type="text" placeholder="Neues Todo hinzufügen" autocomplete="off" [ngModel]="store.newTitle()" (ngModelChange)="store.newTitle.set($event)">
+        <label class="sr-only" for="new-due-date">Fällig am</label>
+        <input id="new-due-date" name="newDueDate" type="date" [ngModel]="store.newDueDate()" (ngModelChange)="store.newDueDate.set($event || null)">
+        <button type="submit">Hinzufügen</button>
+      </form>
+    } @else {
+      <section class="ai-panel" aria-labelledby="ai-title">
+        <h2 id="ai-title">KI-Brainstorming</h2>
+        <label for="ai-text">Beschreibe, was du erledigen musst</label>
+        <textarea id="ai-text" rows="5" placeholder="Ich muss bis Freitag die Präsentation vorbereiten, einkaufen und meine Bewerbung abschicken." [ngModel]="store.promptText()" (ngModelChange)="store.promptText.set($event)"></textarea>
+        <button type="button" (click)="store.generateSuggestions()" [disabled]="store.aiLoading()">
+          {{ store.aiLoading() ? 'Vorschläge werden erstellt...' : 'Todos erstellen' }}
+        </button>
+
+        @if (store.suggestions().length > 0) {
+          <div class="suggestions" aria-label="KI-Vorschläge">
+            @for (suggestion of store.suggestions(); track suggestion.suggestionId) {
+              <article class="suggestion">
+                <input type="checkbox" aria-label="Vorschlag auswählen" [ngModel]="suggestion.selected" (ngModelChange)="store.updateSuggestion(suggestion.suggestionId, { selected: $event })">
+                <input type="text" aria-label="Vorschlag Titel" [ngModel]="suggestion.title" (ngModelChange)="store.updateSuggestion(suggestion.suggestionId, { title: $event })">
+                <input type="date" aria-label="Vorschlag Fälligkeitsdatum" [ngModel]="suggestion.dueDate" (ngModelChange)="store.updateSuggestion(suggestion.suggestionId, { dueDate: $event || null })">
+              </article>
+            }
+            <div class="suggestion-actions">
+              <button type="button" (click)="store.selectAllSuggestions()">Alle auswählen</button>
+              <button type="button" (click)="store.acceptSelectedSuggestions()" [disabled]="store.selectedSuggestions().length === 0">Ausgewählte übernehmen</button>
+              <button type="button" class="secondary" (click)="store.discardSuggestions()">Verwerfen</button>
+            </div>
+          </div>
+        }
+      </section>
+    }
+
+    @if (store.errorMessage(); as message) {
+      <p class="error" role="alert">{{ message }}</p>
+    }
+
+    @if (store.loadingTodos()) {
+      <p class="empty">Todos werden geladen...</p>
+    } @else {
+      <section class="todo-section" aria-labelledby="open-title">
+        <h2 id="open-title">Offen</h2>
+        @if (store.openTodos().length === 0) {
+          <p class="empty">Keine offenen Todos</p>
+        }
+        <ul>
+          @for (todo of store.openTodos(); track trackTodo($index, todo)) {
+            <li class="todo-row" data-testid="todo-item" data-status="active">
+              <input type="checkbox" aria-label="Todo erledigen" [checked]="todo.completed" [disabled]="store.isPending(todo.id)" (change)="store.toggleTodo(todo)">
+              @if (store.editingId() === todo.id) {
+                <input class="edit-input" aria-label="Todo Titel bearbeiten" [ngModel]="store.editTitle()" (ngModelChange)="store.editTitle.set($event)" (keydown.enter)="store.saveEditing(todo)" (keydown.escape)="store.cancelEditing()" (blur)="store.saveEditing(todo)">
+              } @else {
+                <button type="button" class="title-button" (click)="store.startEditing(todo)">{{ todo.title }}</button>
+              }
+              @if (todo.dueDate) {
+                <time>{{ todo.dueDate }}</time>
+              }
+              <button type="button" class="icon-button danger" aria-label="Todo löschen" [disabled]="store.isPending(todo.id)" (click)="store.deleteTodo(todo)">×</button>
+            </li>
+          }
+        </ul>
+      </section>
+
+      @if (store.completedTodos().length > 0) {
+        <section class="todo-section" aria-labelledby="done-title">
+          <h2 id="done-title">Erledigt</h2>
+          <ul>
+            @for (todo of store.completedTodos(); track trackTodo($index, todo)) {
+              <li class="todo-row done" data-testid="todo-item" data-status="done">
+                <input type="checkbox" aria-label="Todo wieder öffnen" [checked]="todo.completed" [disabled]="store.isPending(todo.id)" (change)="store.toggleTodo(todo)">
+                <button type="button" class="title-button" (click)="store.startEditing(todo)">{{ todo.title }}</button>
+                @if (todo.dueDate) {
+                  <time>{{ todo.dueDate }}</time>
+                }
+                <button type="button" class="icon-button danger" aria-label="Todo löschen" [disabled]="store.isPending(todo.id)" (click)="store.deleteTodo(todo)">×</button>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    }
+  </section>
+</main>

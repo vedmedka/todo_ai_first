@@ -1,0 +1,257 @@
+.app-shell {
+  min-height: 100vh;
+  box-sizing: border-box;
+  display: flex;
+  justify-content: center;
+  padding: 48px 16px;
+  background: #f5f2ec;
+  color: #241d18;
+}
+
+.workspace {
+  width: min(880px, 100%);
+  display: grid;
+  gap: 22px;
+}
+
+.page-header {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: 2.4rem;
+  line-height: 1;
+}
+
+h2 {
+  font-size: 1rem;
+}
+
+.page-header p {
+  margin-top: 8px;
+  color: #62564c;
+}
+
+.mode-tabs {
+  display: inline-flex;
+  width: fit-content;
+  border: 1px solid #d7cbbd;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #fffdf8;
+}
+
+.mode-tabs button,
+.create-panel button,
+.ai-panel button,
+.suggestion-actions button {
+  border: 0;
+  background: #fffdf8;
+  color: #241d18;
+  min-height: 40px;
+  padding: 0 14px;
+  cursor: pointer;
+}
+
+.mode-tabs button.active {
+  background: #2f6f56;
+  color: white;
+}
+
+.create-panel,
+.ai-panel,
+.todo-section {
+  border: 1px solid #ded4c7;
+  border-radius: 8px;
+  background: #fffdf8;
+  padding: 18px;
+}
+
+.create-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(150px, 180px) auto;
+  gap: 10px;
+}
+
+input,
+textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #cfc3b5;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #241d18;
+  font: inherit;
+  padding: 10px 12px;
+}
+
+textarea {
+  resize: vertical;
+}
+
+.ai-panel {
+  display: grid;
+  gap: 12px;
+}
+
+.ai-panel > button,
+.create-panel button,
+.suggestion-actions button:not(.secondary) {
+  background: #2f6f56;
+  color: white;
+  border-radius: 6px;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.suggestions {
+  display: grid;
+  gap: 10px;
+}
+
+.suggestion {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) minmax(150px, 180px);
+  gap: 10px;
+  align-items: center;
+}
+
+.suggestion input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+}
+
+.suggestion-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.secondary {
+  border: 1px solid #cfc3b5 !important;
+  border-radius: 6px;
+}
+
+.error {
+  color: #b42318;
+}
+
+.empty {
+  color: #6c6258;
+  padding: 10px 0;
+}
+
+.todo-section {
+  display: grid;
+  gap: 12px;
+}
+
+ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+
+.todo-row {
+  min-height: 48px;
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto 36px;
+  gap: 12px;
+  align-items: center;
+  border-top: 1px solid #eee4d8;
+}
+
+.todo-row:first-child {
+  border-top: 0;
+}
+
+.todo-row input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+}
+
+.title-button {
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  padding: 0;
+  cursor: text;
+}
+
+.done .title-button {
+  color: #70675e;
+  text-decoration: line-through;
+}
+
+time {
+  color: #62564c;
+  font-size: 0.9rem;
+}
+
+.icon-button {
+  width: 32px;
+  height: 32px;
+  display: inline-grid;
+  place-items: center;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  font-size: 1.25rem;
+}
+
+.danger {
+  color: #b42318;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 640px) {
+  .app-shell {
+    padding: 24px 12px;
+  }
+
+  .create-panel,
+  .suggestion,
+  .todo-row {
+    grid-template-columns: 1fr;
+  }
+
+  .todo-row {
+    align-items: stretch;
+    padding: 12px 0;
+  }
+
+  .mode-tabs {
+    width: 100%;
+  }
+
+  .mode-tabs button {
+    flex: 1;
+  }
+}
