@@ -1,0 +1,11 @@
+.DS_Store
+.env
+node_modules/
+dist/
+coverage/
+test-results/
+target/
+.angular/
+.idea/
+.vscode/
+*.log
