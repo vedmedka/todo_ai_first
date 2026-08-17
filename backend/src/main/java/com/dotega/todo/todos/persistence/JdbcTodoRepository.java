@@ -36,34 +36,48 @@ public class JdbcTodoRepository implements TodoRepository {
   @Override
   public Todo create(UUID todoListId, String title, LocalDate dueDate) {
     String normalizedTitle = Todo.normalizeTitle(title);
-    return jdbcClient.sql("""
+    UUID id = UUID.randomUUID();
+    jdbcClient.sql("""
             insert into todos (id, todo_list_id, title, due_date)
             values (:id, :todoListId, :title, :dueDate)
-            returning id, todo_list_id, title, completed, due_date, created_at, updated_at
             """)
-        .param("id", UUID.randomUUID())
+        .param("id", id)
         .param("todoListId", todoListId)
         .param("title", normalizedTitle)
         .param("dueDate", dueDate)
-        .query(this::mapTodo)
-        .single();
+        .update();
+    return findById(todoListId, id).orElseThrow();
   }
 
   @Override
   public Optional<Todo> patch(UUID todoListId, UUID todoId, TodoPatch patch) {
     String normalizedTitle = patch.title() == null ? null : Todo.normalizeTitle(patch.title());
-    return jdbcClient.sql("""
+    int updated = jdbcClient.sql("""
             update todos
             set title = coalesce(:title, title),
                 completed = coalesce(:completed, completed),
                 due_date = coalesce(:dueDate, due_date),
                 updated_at = now()
             where todo_list_id = :todoListId and id = :todoId
-            returning id, todo_list_id, title, completed, due_date, created_at, updated_at
             """)
         .param("title", normalizedTitle)
         .param("completed", patch.completed())
         .param("dueDate", patch.dueDate())
+        .param("todoListId", todoListId)
+        .param("todoId", todoId)
+        .update();
+    if (updated == 0) {
+      return Optional.empty();
+    }
+    return findById(todoListId, todoId);
+  }
+
+  private Optional<Todo> findById(UUID todoListId, UUID todoId) {
+    return jdbcClient.sql("""
+            select id, todo_list_id, title, completed, due_date, created_at, updated_at
+            from todos
+            where todo_list_id = :todoListId and id = :todoId
+            """)
         .param("todoListId", todoListId)
         .param("todoId", todoId)
         .query(this::mapTodo)

@@ -85,7 +85,11 @@
             @for (todo of store.completedTodos(); track trackTodo($index, todo)) {
               <li class="todo-row done" data-testid="todo-item" data-status="done">
                 <input type="checkbox" aria-label="Todo wieder öffnen" [checked]="todo.completed" [disabled]="store.isPending(todo.id)" (change)="store.toggleTodo(todo)">
-                <button type="button" class="title-button" (click)="store.startEditing(todo)">{{ todo.title }}</button>
+                @if (store.editingId() === todo.id) {
+                  <input class="edit-input" aria-label="Todo Titel bearbeiten" [ngModel]="store.editTitle()" (ngModelChange)="store.editTitle.set($event)" (keydown.enter)="store.saveEditing(todo)" (keydown.escape)="store.cancelEditing()" (blur)="store.saveEditing(todo)">
+                } @else {
+                  <button type="button" class="title-button" (click)="store.startEditing(todo)">{{ todo.title }}</button>
+                }
                 @if (todo.dueDate) {
                   <time>{{ todo.dueDate }}</time>
                 }

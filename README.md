@@ -22,7 +22,6 @@ docker compose up --build
 3. Open:
    - Frontend: `http://localhost:4200`
    - Backend health: `http://localhost:8080/actuator/health`
-   - Backend health: `http://localhost:8080/actuator/health`
 
 The default AI mode is `mock`, so `docker compose up --build` works without API keys and without any separate AI container.
 

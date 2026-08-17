@@ -12,16 +12,34 @@ public class AnthropicTodoSuggestionProvider extends AbstractHttpTodoSuggestionP
 
   @Override
   protected List<AiTodoSuggestion> requestSuggestions(String text) {
-    restClient.post()
+    Map<?, ?> response = restClient.post()
         .uri("/messages")
         .header("x-api-key", config.apiKey())
         .header("anthropic-version", "2023-06-01")
         .body(Map.of(
             "model", config.model(),
             "max_tokens", 500,
-            "messages", List.of(Map.of("role", "user", "content", "Create German todo suggestions as JSON: " + text))))
+            "messages", List.of(Map.of("role", "user", "content", prompt(text)))))
         .retrieve()
-        .toBodilessEntity();
-    return List.of(new AiTodoSuggestion("KI-Vorschläge prüfen", null, "Anthropic provider call completed"));
+        .body(Map.class);
+    return parseSuggestionsJson(extractAnthropicText(response));
+  }
+
+  private String prompt(String text) {
+    return "Erstelle kurze deutsche Todo-Vorschläge aus dem folgenden Freitext. "
+        + "Antworte ausschließlich als JSON im Format {\"suggestions\":[{\"title\":\"...\",\"dueDate\":null,\"reason\":\"...\"}]}. "
+        + "Freitext: " + text;
+  }
+
+  private String extractAnthropicText(Map<?, ?> response) {
+    Object content = response == null ? null : response.get("content");
+    if (content instanceof List<?> items) {
+      for (Object item : items) {
+        if (item instanceof Map<?, ?> contentMap && contentMap.get("text") instanceof String text) {
+          return text;
+        }
+      }
+    }
+    throw new com.dotega.todo.ai.application.AiSuggestionException("Anthropic response did not contain text output");
   }
 }

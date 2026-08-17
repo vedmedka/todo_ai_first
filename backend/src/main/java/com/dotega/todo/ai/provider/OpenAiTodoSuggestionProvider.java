@@ -1,6 +1,7 @@
 package com.dotega.todo.ai.provider;
 
 import com.dotega.todo.ai.domain.AiTodoSuggestion;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import org.springframework.web.client.RestClient;
@@ -12,14 +13,40 @@ public class OpenAiTodoSuggestionProvider extends AbstractHttpTodoSuggestionProv
 
   @Override
   protected List<AiTodoSuggestion> requestSuggestions(String text) {
-    restClient.post()
+    Map<?, ?> response = restClient.post()
         .uri("/responses")
         .header("Authorization", "Bearer " + config.apiKey())
-        .body(Map.of(
+        .body(new LinkedHashMap<>(Map.of(
             "model", config.model(),
-            "input", "Create concise German todo suggestions from this text and return structured JSON only: " + text))
+            "input", prompt(text))))
         .retrieve()
-        .toBodilessEntity();
-    return List.of(new AiTodoSuggestion("KI-Vorschläge prüfen", null, "OpenAI provider call completed"));
+        .body(Map.class);
+    return parseSuggestionsJson(extractOpenAiText(response));
+  }
+
+  private String prompt(String text) {
+    return "Erstelle kurze deutsche Todo-Vorschläge aus dem folgenden Freitext. "
+        + "Antworte ausschließlich als JSON im Format {\"suggestions\":[{\"title\":\"...\",\"dueDate\":null,\"reason\":\"...\"}]}. "
+        + "Freitext: " + text;
+  }
+
+  private String extractOpenAiText(Map<?, ?> response) {
+    Object output = response == null ? null : response.get("output");
+    if (output instanceof List<?> outputItems) {
+      for (Object outputItem : outputItems) {
+        if (outputItem instanceof Map<?, ?> outputMap && outputMap.get("content") instanceof List<?> contents) {
+          for (Object content : contents) {
+            if (content instanceof Map<?, ?> contentMap && contentMap.get("text") instanceof String text) {
+              return text;
+            }
+          }
+        }
+      }
+    }
+    Object outputText = response == null ? null : response.get("output_text");
+    if (outputText instanceof String text) {
+      return text;
+    }
+    throw new com.dotega.todo.ai.application.AiSuggestionException("OpenAI response did not contain text output");
   }
 }
